@@ -78,6 +78,10 @@ html[data-lite-ai-google="1"] [data-testid="ai-overview"] {
   display: none !important;
 }
 
+html[data-lite-google-classic="1"] [data-lite-google-sidebar="1"] {
+  display: none !important;
+}
+
 html[data-lite-ai-bing="1"] #b_copilot,
 html[data-lite-ai-bing="1"] [data-testid*="copilot-answer"],
 html[data-lite-ai-bing="1"] [data-tag="copilot"] {

@@ -21,6 +21,8 @@ const DEFAULTS = {
 let cfg = { ...DEFAULTS };
 let active = false;      
 let wasTimersPatched = false;
+let googleSidebarObserver;
+let googleSidebarResizeHandler;
 
 
 (function earlyAttrs() {
@@ -78,9 +80,11 @@ function applyAttrs() {
   const hostname = location.hostname;
   const isGoogle = /(^|\.)google\.[a-z.]+$/i.test(hostname);
   toggleAttr("data-lite-ai-google", (cfg.hideGoogleAi || cfg.classicGoogleMode) && isGoogle);
+  toggleAttr("data-lite-google-classic", cfg.classicGoogleMode && isGoogle);
   toggleAttr("data-lite-ai-bing", cfg.hideBingAi && isHost(hostname, "bing.com"));
   toggleAttr("data-lite-ai-brave", cfg.hideBraveAi && isHost(hostname, "search.brave.com"));
   toggleAttr("data-lite-ai-duckduckgo", cfg.hideDuckDuckGoAi && isHost(hostname, "duckduckgo.com"));
+  configureGoogleSidebar(isGoogle);
 }
 
 function enforceClassicGoogleSearch() {
@@ -92,6 +96,69 @@ function enforceClassicGoogleSearch() {
 
   url.searchParams.set("udm", "14");
   location.replace(url.href);
+}
+
+function configureGoogleSidebar(isGoogle) {
+  const enabled = active && cfg.classicGoogleMode && isGoogle && window.top === window;
+  if (!enabled) {
+    if (googleSidebarObserver) {
+      googleSidebarObserver.disconnect();
+      googleSidebarObserver = undefined;
+    }
+    if (googleSidebarResizeHandler) {
+      window.removeEventListener("resize", googleSidebarResizeHandler);
+      googleSidebarResizeHandler = undefined;
+    }
+    document.querySelectorAll("[data-lite-google-sidebar]").forEach(element => {
+      element.removeAttribute("data-lite-google-sidebar");
+    });
+    return;
+  }
+
+  const scanSidebar = () => {
+    if (!document.body) return;
+    const minHeight = Math.max(300, window.innerHeight * 0.65);
+    const labeledElements = document.body.querySelectorAll(
+      'nav, aside, [role="navigation"], [aria-label], [title]'
+    );
+
+    labeledElements.forEach(element => {
+      let candidate = element;
+      for (let depth = 0; candidate && candidate !== document.body && depth < 6; depth++) {
+        const bounds = candidate.getBoundingClientRect();
+        if (bounds.left >= -2 && bounds.left <= 4 &&
+            bounds.width >= 40 && bounds.width <= 100 &&
+            bounds.height >= minHeight) {
+          candidate.setAttribute("data-lite-google-sidebar", "1");
+          break;
+        }
+        candidate = candidate.parentElement;
+      }
+    });
+  };
+
+  if (googleSidebarObserver) {
+    scanSidebar();
+    return;
+  }
+
+  let scanScheduled = false;
+  const scheduleScan = () => {
+    if (scanScheduled) return;
+    scanScheduled = true;
+    requestAnimationFrame(() => {
+      scanScheduled = false;
+      scanSidebar();
+    });
+  };
+
+  scanSidebar();
+  if (!googleSidebarObserver && document.documentElement) {
+    googleSidebarObserver = new MutationObserver(scheduleScan);
+    googleSidebarObserver.observe(document.documentElement, { childList: true, subtree: true });
+    googleSidebarResizeHandler = scheduleScan;
+    window.addEventListener("resize", googleSidebarResizeHandler);
+  }
 }
 
 function isHost(hostname, domain) {

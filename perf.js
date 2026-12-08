@@ -10,7 +10,12 @@ const DEFAULTS = {
   hideDecorations: false,
   pauseBackgroundMedia: true,
   throttleTimers: true,
-  blockHoverVideos: true
+  blockHoverVideos: true,
+  classicGoogleMode: false,
+  hideGoogleAi: false,
+  hideBingAi: false,
+  hideBraveAi: false,
+  hideDuckDuckGoAi: false
 };
 
 let cfg = { ...DEFAULTS };
@@ -32,6 +37,7 @@ chrome.storage.local.get("lite").then(({ lite }) => {
   if (lite) cfg = { ...DEFAULTS, ...lite };
   active = cfg.enabled;
   applyAttrs();
+  enforceClassicGoogleSearch();
   if (active) {
     if (cfg.throttleTimers) patchTimers();
     if (cfg.pauseBackgroundMedia) startMediaWatcher();
@@ -44,6 +50,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   cfg = { ...DEFAULTS, ...(changes.lite.newValue || {}) };
   active = cfg.enabled;
   applyAttrs();
+  enforceClassicGoogleSearch();
   if (active) {
     if (cfg.throttleTimers) patchTimers();
     if (cfg.pauseBackgroundMedia) startMediaWatcher();
@@ -67,6 +74,28 @@ function applyAttrs() {
   toggleAttr("data-lite-font", cfg.fastFonts);
   toggleAttr("data-lite-deco", cfg.hideDecorations);
   toggleAttr("data-lite-pause", cfg.pauseBackgroundMedia);
+
+  const hostname = location.hostname;
+  const isGoogle = /(^|\.)google\.[a-z.]+$/i.test(hostname);
+  toggleAttr("data-lite-ai-google", (cfg.hideGoogleAi || cfg.classicGoogleMode) && isGoogle);
+  toggleAttr("data-lite-ai-bing", cfg.hideBingAi && isHost(hostname, "bing.com"));
+  toggleAttr("data-lite-ai-brave", cfg.hideBraveAi && isHost(hostname, "search.brave.com"));
+  toggleAttr("data-lite-ai-duckduckgo", cfg.hideDuckDuckGoAi && isHost(hostname, "duckduckgo.com"));
+}
+
+function enforceClassicGoogleSearch() {
+  if (!active || !cfg.classicGoogleMode || window.top !== window) return;
+  if (!/(^|\.)google\.[a-z.]+$/i.test(location.hostname) || location.pathname !== "/search") return;
+
+  const url = new URL(location.href);
+  if (!url.searchParams.has("q") || url.searchParams.has("udm") || url.searchParams.has("tbm")) return;
+
+  url.searchParams.set("udm", "14");
+  location.replace(url.href);
+}
+
+function isHost(hostname, domain) {
+  return hostname === domain || hostname.endsWith(`.${domain}`);
 }
 
 

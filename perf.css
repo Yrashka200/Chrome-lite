@@ -71,3 +71,27 @@ html[data-lite-pause="1"] video:not(:hover),
 html[data-lite-pause="1"] video[autoplay]:not(.playing) {
   
 }
+
+html[data-lite-ai-google="1"] [data-attrid="AIOverview"],
+html[data-lite-ai-google="1"] [data-async-type="ai_overview"],
+html[data-lite-ai-google="1"] [data-testid="ai-overview"] {
+  display: none !important;
+}
+
+html[data-lite-ai-bing="1"] #b_copilot,
+html[data-lite-ai-bing="1"] [data-testid*="copilot-answer"],
+html[data-lite-ai-bing="1"] [data-tag="copilot"] {
+  display: none !important;
+}
+
+html[data-lite-ai-brave="1"] [data-testid="ai-answer"],
+html[data-lite-ai-brave="1"] [data-testid="summarizer"],
+html[data-lite-ai-brave="1"] [class*="ai-answer"] {
+  display: none !important;
+}
+
+html[data-lite-ai-duckduckgo="1"] #aiChat,
+html[data-lite-ai-duckduckgo="1"] [data-testid="ai-chat"],
+html[data-lite-ai-duckduckgo="1"] .ai-chat {
+  display: none !important;
+}

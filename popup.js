@@ -14,7 +14,12 @@ const DEFAULTS = {
   discardAfterMin: 30,
   protectPinned: true,
   protectAudible: true,
-  protectActive: true
+  protectActive: true,
+  classicGoogleMode: false,
+  hideGoogleAi: false,
+  hideBingAi: false,
+  hideBraveAi: false,
+  hideDuckDuckGoAi: false
 };
 
 const CHECKBOXES = [
@@ -29,7 +34,12 @@ const CHECKBOXES = [
   "blockHoverVideos",
   "autoDiscard",
   "protectPinned",
-  "protectAudible"
+  "protectAudible",
+  "classicGoogleMode",
+  "hideGoogleAi",
+  "hideBingAi",
+  "hideBraveAi",
+  "hideDuckDuckGoAi"
 ];
 
 let cfg = { ...DEFAULTS };
